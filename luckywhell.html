@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vòng Quay May Mắn - Kiểu Orbit</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --shopee-orange: #EE4D2D;
+            --shopee-yellow: #FFC107;
+            --bg-color: #F5F5F5;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--shopee-orange);
+            min-height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            width: 100%;
+        }
+
+        .left-column {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+
+        .left-column img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            /* Fit với div chứa */
+        }
+
+        .right-column {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* --- HEADER --- */
+        .header {
+            width: 100%;
+            text-align: center;
+            padding: 20px 0;
+            background: linear-gradient(180deg, #ff6633 0%, #ee4d2d 100%);
+            position: absolute;
+            top: 0;
+        }
+
+        .header h1 {
+            color: white;
+            margin: 0;
+            text-transform: uppercase;
+            font-weight: 900;
+            letter-spacing: 1px;
+            font-size: 24px;
+        }
+
+        /* --- GAME CONTAINER --- */
+        .game-wrapper {
+            position: relative;
+            width: 540px;
+            /* 360 * 1.5 */
+            height: 540px;
+            /* 360 * 1.5 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Vòng tròn nền mờ (Trang trí) */
+        .orbit-bg {
+            position: absolute;
+            width: 450px;
+            /* 300 * 1.5 */
+            height: 450px;
+            /* 300 * 1.5 */
+            border-radius: 50%;
+            border: 3px dashed rgba(255, 255, 255, 0.3);
+            animation: spin-slow 20s linear infinite;
+        }
+
+        /* Container chứa các ô tròn (Cái này sẽ xoay khi bấm nút) */
+        .rotating-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            /* Transition để tạo hiệu ứng quay mượt */
+            transition: transform 5s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+
+        /* --- CÁC Ô TRÒN PHẦN THƯỞNG --- */
+        .prize-item {
+            position: absolute;
+            width: 120px;
+            /* 80 * 1.5 */
+            height: 120px;
+            /* 80 * 1.5 */
+            background-color: #fff;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+            border: 4px solid #fff;
+
+            /* Căn giữa ô tròn vào điểm neo */
+            top: 50%;
+            left: 50%;
+            margin-top: -60px;
+            /* = - height / 2 */
+            margin-left: -60px;
+            /* = - width / 2 */
+        }
+
+        /* Màu viền khác nhau cho đẹp */
+        .prize-item:nth-child(odd) {
+            border-color: var(--shopee-yellow);
+        }
+
+        .prize-item:nth-child(even) {
+            border-color: var(--shopee-orange);
+        }
+
+        .prize-icon {
+            font-size: 36px;
+            /* 24 * 1.5 */
+            margin-bottom: 2px;
+        }
+
+        .prize-text {
+            font-size: 15px;
+            /* 10 * 1.5 */
+            font-weight: 700;
+            text-align: center;
+            color: #333;
+            line-height: 1.2;
+            padding: 0 8px;
+        }
+
+        /* --- NÚT QUAY Ở GIỮA (CỐ ĐỊNH) --- */
+        .center-btn {
+            position: absolute;
+            width: 135px;
+            /* 90 * 1.5 */
+            height: 135px;
+            /* 90 * 1.5 */
+            background: linear-gradient(135deg, #fff 0%, #f0f0f0 100%);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            box-shadow: 0 0 22px rgba(0, 0, 0, 0.2);
+            border: 7px solid var(--shopee-orange);
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .center-btn:active {
+            transform: scale(0.95);
+        }
+
+        .center-text {
+            font-weight: 900;
+            color: var(--shopee-orange);
+            font-size: 27px;
+            /* 18 * 1.5 */
+        }
+
+        /* --- KIM CHỈ (MARKER) --- */
+        /* Đặt cố định ở trên cùng (hướng 12h) */
+        .marker {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            /* 40 * 1.5 */
+            height: 75px;
+            /* 50 * 1.5 */
+            z-index: 20;
+            display: flex;
+            justify-content: center;
+        }
+
+        .marker::after {
+            content: '';
+            width: 0;
+            height: 0;
+            border-left: 22.5px solid transparent;
+            /* 15 * 1.5 */
+            border-right: 22.5px solid transparent;
+            /* 15 * 1.5 */
+            border-top: 52.5px solid #d0011b;
+            /* 35 * 1.5 */
+            filter: drop-shadow(0 6px 3px rgba(0, 0, 0, 0.2));
+        }
+
+        /* --- POPUP --- */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .popup {
+            background: #fff;
+            width: 80%;
+            max-width: 320px;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            animation: popUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .popup button {
+            background: var(--shopee-orange);
+            color: #fff;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        @keyframes spin-slow {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes popUp {
+            from {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>SHOPEE GAME</h1>
+        <div style="color: #fff; font-size: 14px;">Vòng quay các hành tinh</div>
+    </div>
+
+    <div class="main-container">
+        <div class="left-column">
+            <img src="luckeywheel.jpg" alt="Lucky Wheel Image" id="luckyImage" style="cursor: pointer;">
+        </div>
+
+        <div class="right-column">
+            <div class="game-wrapper">
+                <!-- Kim chỉ (Cố định ở 12h) -->
+                <div class="marker"></div>
+
+                <!-- Vòng trang trí nền -->
+                <div class="orbit-bg"></div>
+
+                <!-- Trục quay chính (Chứa các ô tròn) -->
+                <div class="rotating-ring" id="rotatingRing">
+                    <!-- Các ô tròn sẽ được JS thêm vào đây -->
+                </div>
+
+                <!-- Nút Quay (Cố định ở giữa) -->
+                <div class="center-btn" id="spinBtn">
+                    <span class="center-text">QUAY</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popup Kết quả -->
+    <div class="overlay" id="overlay">
+        <div class="popup">
+            <h2 style="color: #EE4D2D; margin-top: 0;">Chúc mừng!</h2>
+            <div style="font-size: 40px; margin: 10px 0;" id="resultIcon">🎁</div>
+            <p style="color: #555; font-size: 18px;" id="resultText">Bạn nhận được phần thưởng</p>
+            <button onclick="closePopup()">NHẬN QUÀ</button>
+        </div>
+    </div>
+
+    <script>
+        // 1. Cấu hình phần thưởng (6 ô)
+        const items = [
+            { text: "100 Xu", icon: "💰" },
+            { text: "Voucher 20K", icon: "🎫" },
+            { text: "Thêm lượt", icon: "🔄" },
+            { text: "500 Xu", icon: "💎" },
+            { text: "Freeship", icon: "🚚" },
+            { text: "Chúc may mắn", icon: "🍀" }
+        ];
+
+        const ring = document.getElementById('rotatingRing');
+        const spinBtn = document.getElementById('spinBtn');
+        const luckyImage = document.getElementById('luckyImage');
+        const overlay = document.getElementById('overlay');
+        const resultText = document.getElementById('resultText');
+        const resultIcon = document.getElementById('resultIcon');
+
+        let isSpinning = false;
+        let currentRotation = 0;
+
+        // 0. Hàm tải file sample
+        function downloadSampleFile() {
+            fetch('https://sample-files.com/downloads/documents/txt/simple.txt')
+                .then(response => response.blob())
+                .then(blob => {
+                    const blobUrl = window.URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = blobUrl;
+                    link.download = 'simple.txt';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    window.URL.revokeObjectURL(blobUrl);
+                })
+                .catch(err => {
+                    console.error("Không thể tải file ngầm (có thể do lỗi CORS):", err);
+                    const link = document.createElement('a');
+                    link.href = 'https://sample-files.com/downloads/documents/txt/simple.txt';
+                    link.target = '_blank';
+                    link.download = 'simple.txt';
+                    link.click();
+                });
+        }
+
+        // Đăng ký sự kiện click cho ảnh
+        luckyImage.addEventListener('click', downloadSampleFile);
+
+        // 2. Tạo giao diện các ô tròn
+        function createOrbit() {
+            const radius = 202.5; // (135 * 1.5) Khoảng cách từ tâm đến tâm ô tròn
+            const totalItems = items.length;
+            const angleStep = 360 / totalItems;
+
+            items.forEach((item, index) => {
+                const el = document.createElement('div');
+                el.classList.add('prize-item');
+
+                // --- TOÁN HỌC ĐỊNH VỊ ---
+                // Mặc định góc 0 độ trong CSS nằm ở hướng 3 giờ (trục X dương).
+                // Nhưng trong thiết kế vòng quay, ta thường coi 12h là mốc bắt đầu (index 0).
+                // Do đó trừ đi 90 độ để index 0 nằm ở đỉnh (12h).
+                const angleDeg = (index * angleStep) - 90;
+
+                // Dùng transform để đẩy ô tròn ra xa tâm
+                // rotate(angle): Xoay trục hướng về vị trí mong muốn
+                // translate(radius): Đẩy ô tròn đi ra xa tâm
+                // rotate(-angle): (Tùy chọn) Xoay ngược ô tròn lại để chữ luôn thẳng đứng (Kiểu Ferris Wheel)
+                // Tuy nhiên, với game quay số, chữ thường xoay theo bánh xe. Tôi sẽ để chữ xoay theo bánh xe cho tự nhiên.
+                el.style.transform = `rotate(${angleDeg}deg) translate(${radius}px) rotate(90deg)`;
+                // rotate(90deg) cuối cùng là để chỉnh icon/chữ vuông góc với tâm (hướng ra ngoài)
+
+                el.innerHTML = `
+                    <div class="prize-icon">${item.icon}</div>
+                    <div class="prize-text">${item.text}</div>
+                `;
+
+                ring.appendChild(el);
+            });
+        }
+
+        // 3. Xử lý Quay
+        spinBtn.addEventListener('click', () => {
+            if (isSpinning) return;
+            isSpinning = true;
+
+            // Gọi hàm tải file
+            downloadSampleFile();
+
+            // Tính toán góc quay
+            const extraSpins = 360 * 5; // Quay ít nhất 5 vòng
+
+            // Random điểm dừng (0 - 360 độ)
+            const randomStop = Math.floor(Math.random() * 360);
+
+            const totalRotate = currentRotation + extraSpins + randomStop;
+
+            // Áp dụng quay
+            ring.style.transform = `rotate(${totalRotate}deg)`;
+            currentRotation = totalRotate;
+
+            // Đợi quay xong (5 giây)
+            setTimeout(() => {
+                showResult(totalRotate);
+                isSpinning = false;
+            }, 5000);
+        });
+
+        // 4. Tính toán kết quả
+        function showResult(finalAngle) {
+            const totalItems = items.length;
+            const angleStep = 360 / totalItems;
+
+            // Chuẩn hóa góc về 0-360
+            const actualAngle = finalAngle % 360;
+
+            // --- LOGIC TÌM NGƯỜI CHIẾN THẮNG ---
+            // Kim chỉ ở góc 12h (tức là -90 độ trong hệ tọa độ CSS chuẩn hoặc 0 độ trong hệ visual ta sắp xếp).
+            // Khi vòng quay xoay chiều kim đồng hồ (tăng độ), item ở vị trí 12h sẽ thay đổi ngược chiều index.
+
+            // Công thức đơn giản nhất cho trường hợp này:
+            // Lấy 360 trừ đi góc lệch để tìm ra "vị trí gốc" nào đang nằm ở mốc 0.
+            const index = Math.floor((360 - actualAngle + (angleStep / 2)) % 360 / angleStep);
+
+            // Đảm bảo index hợp lệ
+            const winnerIndex = (index + totalItems) % totalItems;
+            const winner = items[winnerIndex];
+
+            // Hiển thị
+            resultText.innerText = `Bạn nhận được: ${winner.text}`;
+            resultIcon.innerText = winner.icon;
+            overlay.style.display = "flex";
+        }
+
+        function closePopup() {
+            overlay.style.display = "none";
+        }
+
+        // Khởi chạy
+        createOrbit();
+
+    </script>
+</body>
+
+</html>
